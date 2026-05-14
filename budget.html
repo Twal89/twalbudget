@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Budget</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%230a0a0a%22/><text x=%2250%22 y=%2268%22 font-family=%22serif%22 font-size=%2256%22 fill=%22%2300d97e%22 text-anchor=%22middle%22 font-style=%22italic%22>€</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 180 180%22><rect width=%22180%22 height=%22180%22 fill=%22%230a0a0a%22/><text x=%2290%22 y=%22125%22 font-family=%22Georgia,serif%22 font-size=%22110%22 fill=%22%2300d97e%22 text-anchor=%22middle%22 font-style=%22italic%22 font-weight=%22400%22>€</text></svg>">
+
+<style>
+/* ----------------------------------------------------------------------------------
+   THEME & RESET
+---------------------------------------------------------------------------------- */
+:root {
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --surface-2: #1a1a1a;
+  --surface-3: #1f1f1f;
+  --border: #262626;
+  --border-soft: #1d1d1d;
+  --border-strong: #333333;
+  --text: #fafafa;
+  --text-2: #b8b8b8;
+  --text-3: #8a8a8a;
+  --text-4: #5a5a5a;
+  --green: #00d97e;
+  --green-soft: rgba(0,217,126,0.10);
+  --green-dim: #00a862;
+  --red: #ff5e5e;
+  --red-soft: rgba(255,94,94,0.10);
+  --amber: #f5b342;
+  --amber-soft: rgba(245,179,66,0.10);
+  --blue: #5aa9ff;
+  --blue-soft: rgba(90,169,255,0.10);
+  --shadow-1: 0 1px 0 rgba(255,255,255,0.04) inset, 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-2: 0 8px 32px rgba(0,0,0,0.4);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; min-height: 100dvh; overscroll-behavior-y: contain; padding-bottom: calc(72px + var(--safe-bottom)); }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input { font: inherit; color: inherit; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ----------------------------------------------------------------------------------
+   HEADER
+---------------------------------------------------------------------------------- */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  padding: calc(var(--safe-top) + 14px) 18px 14px;
+  background: linear-gradient(180deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.85) 100%);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.month-nav { display: flex; align-items: center; gap: 8px; max-width: 720px; margin: 0 auto; }
+.month-title {
+  font-family: var(--font-serif); font-size: 28px; font-weight: 400; letter-spacing: -0.02em;
+  text-align: center; flex: 1; min-width: 0;
+}
+.month-title .year { color: var(--text-3); font-style: italic; margin-left: 4px; }
+.month-title .locked-badge { display: inline-block; margin-left: 6px; font-family: var(--font-sans); font-size: 10px; font-style: normal; padding: 2px 7px; border-radius: 100px; background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); vertical-align: middle; letter-spacing: 0.04em; }
+.month-title .current-badge { display: inline-block; margin-left: 6px; font-family: var(--font-sans); font-size: 10px; font-style: normal; padding: 2px 7px; border-radius: 100px; background: var(--green-soft); color: var(--green); vertical-align: middle; font-weight: 500; letter-spacing: 0.04em; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border-soft);
+  transition: background .15s, border-color .15s;
+  flex-shrink: 0;
+}
+.icon-btn:active { background: var(--surface-2); }
+.icon-btn:disabled { opacity: .35; }
+.icon-btn svg { width: 18px; height: 18px; stroke: var(--text-2); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ----------------------------------------------------------------------------------
+   PAGE CONTAINER
+---------------------------------------------------------------------------------- */
+.page { padding: 18px 16px 20px; max-width: 720px; margin: 0 auto; }
+.page-hidden { display: none; }
+
+/* ----------------------------------------------------------------------------------
+   DASHBOARD - HERO
+---------------------------------------------------------------------------------- */
+.hero {
+  padding: 22px 22px 24px;
+  background: linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -40%; right: -20%; width: 60%; height: 140%;
+  background: radial-gradient(circle, var(--green-soft) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
+.hero-amount {
+  margin-top: 6px;
+  font-family: var(--font-serif); font-style: italic;
+  font-size: 52px; line-height: 1.05; font-weight: 400; letter-spacing: -0.025em;
+  position: relative; z-index: 1;
+}
+.hero-amount .cents { font-size: 0.55em; color: var(--text-3); vertical-align: 4px; margin-left: 2px; }
+.hero-meta { margin-top: 10px; font-size: 13px; color: var(--text-3); position: relative; z-index: 1; }
+.hero-meta .delta { font-family: var(--font-mono); font-weight: 500; margin-left: 6px; }
+.delta.up { color: var(--green); }
+.delta.down { color: var(--red); }
+
+/* ----------------------------------------------------------------------------------
+   ACCOUNT CARDS
+---------------------------------------------------------------------------------- */
+.accounts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.account-card {
+  padding: 12px 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  position: relative;
+}
+.account-card .acc-name {
+  font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+}
+.account-card .acc-dot { width: 6px; height: 6px; border-radius: 50%; }
+.bp .acc-dot { background: #ffd34e; }
+.bourso .acc-dot { background: #ff8847; }
+.n26 .acc-dot { background: #5aa9ff; }
+.account-card .acc-amount { margin-top: 8px; font-family: var(--font-mono); font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+.account-card .acc-amount.negative { color: var(--red); }
+.account-card .acc-amount.warning { color: var(--amber); }
+.account-card .acc-sub { margin-top: 2px; font-size: 11px; color: var(--text-4); font-family: var(--font-mono); }
+
+/* ----------------------------------------------------------------------------------
+   SAVINGS BANNER
+---------------------------------------------------------------------------------- */
+.savings-banner {
+  margin-bottom: 18px; padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(245,179,66,0.06) 0%, rgba(245,179,66,0.02) 100%);
+  border: 1px solid rgba(245,179,66,0.15); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.savings-banner .sb-left { display: flex; align-items: center; gap: 12px; }
+.savings-banner .sb-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--amber-soft); display: grid; place-items: center; }
+.savings-banner .sb-icon svg { width: 16px; height: 16px; stroke: var(--amber); fill: none; stroke-width: 2; }
+.savings-banner .sb-label { font-size: 12px; color: var(--text-3); }
+.savings-banner .sb-amount { font-family: var(--font-mono); font-size: 16px; font-weight: 500; color: var(--text); }
+.savings-banner .sb-total { text-align: right; }
+.savings-banner .sb-total-label { font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; }
+.savings-banner .sb-total-amount { font-family: var(--font-mono); font-size: 15px; color: var(--amber); font-weight: 500; margin-top: 2px; }
+
+/* ----------------------------------------------------------------------------------
+   SECTIONS
+---------------------------------------------------------------------------------- */
+.section { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+.section-header {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px; width: 100%; text-align: left;
+  transition: background .15s;
+}
+.section-header:active { background: var(--surface-2); }
+.section-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+.section-icon svg { width: 16px; height: 16px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.section-icon.green { background: var(--green-soft); } .section-icon.green svg { stroke: var(--green); }
+.section-icon.red { background: var(--red-soft); } .section-icon.red svg { stroke: var(--red); }
+.section-icon.amber { background: var(--amber-soft); } .section-icon.amber svg { stroke: var(--amber); }
+.section-icon.blue { background: var(--blue-soft); } .section-icon.blue svg { stroke: var(--blue); }
+.section-icon.purple { background: rgba(180,140,255,0.10); } .section-icon.purple svg { stroke: #b48cff; }
+.section-icon.pink { background: rgba(255,140,180,0.10); } .section-icon.pink svg { stroke: #ff8cb4; }
+.section-title { flex: 1; font-size: 14px; font-weight: 500; }
+.section-amount { font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.section-amount.positive { color: var(--green); }
+.section-amount.negative { color: var(--red); }
+.section-chevron { width: 14px; height: 14px; stroke: var(--text-4); fill: none; stroke-width: 2; transition: transform .25s; margin-left: 8px; }
+.section.open .section-chevron { transform: rotate(180deg); }
+.section-body { display: none; padding: 4px 16px 14px; }
+.section.open .section-body { display: block; }
+
+.line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border-soft); }
+.line:first-child { border-top: none; }
+.line-name {
+  font-size: 13.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px;
+  cursor: pointer; padding: 4px 0; margin: -4px 0;
+  -webkit-user-select: none; user-select: none;
+}
+.line-name:active { color: var(--text); }
+.line-note-marker {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
+}
+.line-readonly-badge {
+  font-size: 9px; padding: 1px 5px; border-radius: 3px;
+  background: var(--surface-3); color: var(--text-4);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  margin-left: 4px;
+}
+.line-amounts { display: flex; gap: 4px; align-items: center; }
+.amount-cell {
+  font-family: var(--font-mono); font-size: 12.5px; padding: 4px 7px; border-radius: 6px;
+  min-width: 60px; text-align: right; border: 1px solid transparent;
+  background: transparent; color: var(--text-3); transition: all .15s;
+  display: inline-flex; align-items: center; justify-content: flex-end;
+  position: relative;
+}
+.amount-cell.has-value { color: var(--text); background: var(--surface-2); border-color: var(--border-soft); }
+.amount-cell.has-value.positive { color: var(--green); }
+.amount-cell.has-value.negative { color: var(--red); }
+.amount-cell.has-note::before {
+  content: ''; position: absolute; top: -2px; right: -2px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--amber);
+}
+.amount-cell:not(.readonly):active { transform: scale(0.97); }
+.amount-cell.readonly { opacity: 0.55; }
+.amount-cell .acc-tag { font-size: 9px; color: var(--text-4); position: absolute; top: -7px; left: 4px; background: var(--surface); padding: 0 3px; letter-spacing: 0.05em; }
+
+.line.subtotal { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 6px; }
+.line.subtotal .line-name { color: var(--text-3); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.line.subtotal .line-amounts { font-weight: 500; }
+.line.subtotal .amount-cell { font-size: 13px; }
+
+/* Comptes line styling */
+.line.comptes { padding: 11px 0 13px; margin-bottom: 6px; border-bottom: 1px solid var(--border); border-top: none; }
+.line.comptes .line-name { color: var(--text); font-weight: 500; font-size: 13.5px; }
+.line.comptes .amount-cell { background: var(--surface-3); border-color: var(--border); }
+
+.add-line-btn {
+  margin-top: 10px; padding: 9px 12px; font-size: 12px; color: var(--text-3);
+  border: 1px dashed var(--border); border-radius: 8px; width: 100%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.add-line-btn:active { background: var(--surface-2); }
+.add-line-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+
+.scope-toggle { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.scope-pill { padding: 10px 6px; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; color: var(--text-3); line-height: 1.3; }
+.scope-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+.scope-pill .scope-hint { display: block; font-size: 10px; opacity: 0.7; margin-top: 2px; }
+
+.note-row { display: grid; grid-template-columns: 60px 1fr 1fr; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border-soft); }
+.note-row:first-of-type { border-top: none; }
+.note-row .nr-acc { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+.note-row input { width: 100%; padding: 9px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font-family: var(--font-mono); font-size: 13px; color: var(--text); }
+.note-row input.note-input { font-family: var(--font-sans); }
+.note-row input:focus { outline: none; border-color: var(--green); }
+
+/* ----------------------------------------------------------------------------------
+   BOTTOM NAVIGATION
+---------------------------------------------------------------------------------- */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  padding: 8px 12px calc(8px + var(--safe-bottom));
+  background: rgba(10,10,10,0.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border-soft);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px; border-radius: 12px; transition: background .15s;
+  color: var(--text-4);
+}
+.nav-item.active { color: var(--text); }
+.nav-item:active { background: var(--surface); }
+.nav-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item span { font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; }
+
+/* ----------------------------------------------------------------------------------
+   PROJECTION
+---------------------------------------------------------------------------------- */
+.proj-toolbar { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+.proj-toolbar::-webkit-scrollbar { display: none; }
+.tab-btn { padding: 7px 14px; font-size: 12.5px; color: var(--text-3); border-radius: 100px; background: var(--surface); border: 1px solid var(--border-soft); white-space: nowrap; font-weight: 500; }
+.tab-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.proj-chart {
+  padding: 18px 16px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  margin-bottom: 16px; position: relative;
+}
+.proj-chart-title { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; font-weight: 500; }
+.chart-svg { width: 100%; height: 180px; display: block; }
+.chart-svg .grid-line { stroke: var(--border-soft); stroke-width: 1; }
+.chart-svg .area { fill: url(#chartGrad); opacity: 0.5; }
+.chart-svg .line { fill: none; stroke: var(--green); stroke-width: 2; }
+.chart-svg .line.negative-zone { stroke: var(--amber); }
+.chart-svg .dot { fill: var(--green); }
+.chart-svg .dot.current { fill: var(--text); r: 4; }
+.chart-svg .zero-line { stroke: var(--red); stroke-width: 1; stroke-dasharray: 3,3; opacity: 0.5; }
+.chart-svg .x-label { fill: var(--text-4); font-size: 9px; font-family: var(--font-mono); }
+.chart-svg .y-label { fill: var(--text-4); font-size: 9px; font-family: var(--font-mono); }
+
+.proj-table-wrapper { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); overflow: hidden; }
+.proj-table-title { padding: 14px 16px 10px; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; }
+.proj-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.proj-scroll::-webkit-scrollbar { height: 4px; }
+.proj-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+.proj-table { border-collapse: collapse; min-width: 100%; }
+.proj-table th, .proj-table td { padding: 9px 10px; text-align: right; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.proj-table th { font-weight: 500; color: var(--text-3); border-bottom: 1px solid var(--border); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.proj-table th:first-child, .proj-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); padding-left: 16px; font-family: var(--font-sans); color: var(--text-2); border-right: 1px solid var(--border-soft); z-index: 1; }
+.proj-table td { color: var(--text-2); border-bottom: 1px solid var(--border-soft); }
+.proj-table tr:last-child td { border-bottom: none; }
+.proj-table td.current { background: rgba(0,217,126,0.04); color: var(--text); font-weight: 500; }
+.proj-table td.negative { color: var(--red); }
+.proj-table td.warning { color: var(--amber); }
+.proj-table tr.total td { font-weight: 600; color: var(--text); border-top: 1px solid var(--border); padding-top: 12px; }
+
+/* ----------------------------------------------------------------------------------
+   RECAP
+---------------------------------------------------------------------------------- */
+.recap-section { margin-bottom: 18px; }
+.recap-section-title { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; margin-bottom: 8px; padding-left: 4px; }
+
+.alert-card {
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
+  display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px;
+}
+.alert-card.warning { border-color: rgba(245,179,66,0.25); background: linear-gradient(135deg, rgba(245,179,66,0.04), transparent); }
+.alert-card.danger { border-color: rgba(255,94,94,0.25); background: linear-gradient(135deg, rgba(255,94,94,0.05), transparent); }
+.alert-card .a-icon { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; }
+.alert-card.warning .a-icon { background: var(--amber-soft); }
+.alert-card.danger .a-icon { background: var(--red-soft); }
+.alert-card .a-icon svg { width: 14px; height: 14px; fill: none; stroke-width: 2; }
+.alert-card.warning .a-icon svg { stroke: var(--amber); }
+.alert-card.danger .a-icon svg { stroke: var(--red); }
+.alert-card .a-text { flex: 1; }
+.alert-card .a-title { font-size: 13px; font-weight: 500; }
+.alert-card .a-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; font-family: var(--font-mono); }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi-card { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); }
+.kpi-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; }
+.kpi-value { margin-top: 4px; font-family: var(--font-mono); font-size: 17px; font-weight: 500; }
+.kpi-value.positive { color: var(--green); }
+.kpi-value.negative { color: var(--red); }
+.kpi-sub { margin-top: 2px; font-size: 11px; color: var(--text-4); }
+
+.anniv-list { display: none; }
+
+/* ----------------------------------------------------------------------------------
+   FICHES
+---------------------------------------------------------------------------------- */
+.fiche-card {
+  padding: 16px; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  margin-bottom: 12px;
+}
+.fiche-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+.fiche-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+.fiche-icon svg { width: 18px; height: 18px; fill: none; stroke-width: 2; }
+.fiche-name { flex: 1; font-size: 15px; font-weight: 500; }
+.fiche-total { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--red); }
+.fiche-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--border-soft); cursor: pointer; transition: opacity .15s; }
+.fiche-row:hover { opacity: 0.7; }
+.fiche-row:active { opacity: 0.5; }
+.fiche-row:first-of-type { border-top: none; }
+.fiche-row .fr-name { font-size: 13px; color: var(--text-2); }
+.fiche-row .fr-amount { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-3); }
+
+/* ----------------------------------------------------------------------------------
+   MODAL / SHEET
+---------------------------------------------------------------------------------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: none; align-items: flex-end;
+  animation: fadeIn .2s ease;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%; max-width: 720px; margin: 0 auto;
+  background: var(--surface-2); border-radius: 22px 22px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  animation: slideUp .25s cubic-bezier(0.2,0.7,0.3,1);
+  max-height: 85vh; overflow-y: auto;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle { width: 36px; height: 4px; background: var(--border-strong); border-radius: 100px; margin: -8px auto 16px; }
+.sheet-title { font-family: var(--font-serif); font-style: italic; font-size: 22px; margin-bottom: 6px; }
+.sheet-sub { font-size: 12.5px; color: var(--text-3); margin-bottom: 18px; }
+.sheet-field { margin-bottom: 14px; }
+.sheet-field label { display: block; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.sheet-input {
+  width: 100%; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 16px; color: var(--text);
+}
+.sheet-input:focus { outline: none; border-color: var(--green); }
+.sheet-input[type=text] { font-family: var(--font-sans); }
+.acc-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.acc-pill { padding: 10px; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text-3); }
+.acc-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+.sheet-actions { display: flex; gap: 8px; margin-top: 18px; }
+.btn { padding: 13px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; flex: 1; transition: opacity .15s; }
+.btn:active { opacity: 0.7; }
+.btn-primary { background: var(--green); color: var(--bg); }
+.btn-secondary { background: var(--surface-3); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(255,94,94,0.25); }
+.btn-ghost { background: transparent; color: var(--text-3); }
+.sheet-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--border-soft); }
+.sheet-row:first-of-type { border-top: none; }
+.sheet-row-label { font-size: 14px; }
+.sheet-row-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+/* ----------------------------------------------------------------------------------
+   MISC
+---------------------------------------------------------------------------------- */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-3); }
+.empty-state .es-icon { font-size: 32px; margin-bottom: 8px; }
+
+/* Subtle scrollbar styling for desktop */
+@media (min-width: 720px) {
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="app-header">
+  <div class="month-nav">
+    <button class="icon-btn" id="prevMonth" aria-label="Mois précédent">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <h1 class="month-title" id="monthTitle">—</h1>
+    <button class="icon-btn" id="nextMonth" aria-label="Mois suivant">
+      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Réglages">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== PAGE: DASHBOARD ===================== -->
+<main class="page" id="page-dashboard"></main>
+
+<!-- ===================== PAGE: PROJECTION ===================== -->
+<main class="page page-hidden" id="page-projection"></main>
+
+<!-- ===================== PAGE: RECAP ===================== -->
+<main class="page page-hidden" id="page-recap"></main>
+
+<!-- ===================== PAGE: FICHES ===================== -->
+<main class="page page-hidden" id="page-fiches"></main>
+
+<!-- ===================== BOTTOM NAVIGATION ===================== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="dashboard">
+    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1m-6 0h6"/></svg>
+    <span>Mois</span>
+  </button>
+  <button class="nav-item" data-page="projection">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+    <span>Projection</span>
+  </button>
+  <button class="nav-item" data-page="recap">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    <span>Récap</span>
+  </button>
+  <button class="nav-item" data-page="fiches">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+    <span>Fiches</span>
+  </button>
+</nav>
+
+<!-- ===================== SHEET / MODAL ===================== -->
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<script>
+/* ====================================================================================
+   APP STATE & DATA
+==================================================================================== */
+const SEED = {"version":1,"months":[{"key":"2026-05","label":"Mai 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":4578.5,"Bourso":3040,"N26":145,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":633.0,"N26":0,"notes":{"Bourso":"CE"}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-100.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-80.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":-100.0,"N26":0,"notes":{"Bourso":"pneu"}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":0,"N26":0,"notes":{}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-06","label":"Juin 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":4458.5,"Bourso":3097.0,"N26":25.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":10500.0,"Bourso":-10870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":3850.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":9000.0,"N26":0,"notes":{"Bourso":"Shareplan"}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":-755.55,"Bourso":-114.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":-240.0,"N26":0,"notes":{"Bourso":"Last Minute"}},{"section":"autres","name":"Autre 2","BP":-10275.0,"Bourso":0,"N26":0,"notes":{"BP":"Remb. prêts"}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-07","label":"Juillet 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":2142.95,"Bourso":3993.0,"N26":25.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":3850.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":3000.0,"N26":0,"notes":{"Bourso":"Remb Mehdi"}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":-755.55,"Bourso":-114.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":-240.0,"N26":0,"notes":{"Bourso":"Last Minute"}},{"section":"autres","name":"Autre 2","BP":-370.0,"Bourso":-5097.0,"N26":-100.0,"notes":{"BP":"Puits","Bourso":"Remb. prêts","N26":"Anniv"}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-08","label":"Août 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":1732.4,"Bourso":1792.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":3850.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":2900.0,"N26":0,"notes":{"Bourso":"Remboursement Impots"}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":-2500.0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":-100.0,"N26":0,"notes":{"Bourso":"Anniv"}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-09","label":"Septembre 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":2447.4,"Bourso":2342.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":-100.0,"N26":0,"notes":{"Bourso":"Anniv"}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-10","label":"Octobre 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":3162.4,"Bourso":2642.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":500.0,"N26":0,"notes":{"Bourso":"Bon HappyPal Lastmin"}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":-3500.0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":-370.0,"Bourso":0,"N26":0,"notes":{"BP":"Puits"}}],"epargneGold":1491.0,"epargneParticipation":60410.0},{"key":"2026-11","label":"Novembre 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":3507.4,"Bourso":42.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":-1368.0,"Bourso":-150.0,"N26":0,"notes":{"BP":"Gold","Bourso":"Anniv"}}],"epargneGold":2859.0,"epargneParticipation":60410.0},{"key":"2026-12","label":"Décembre 2026","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":2854.4,"Bourso":292.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":0,"N26":0,"notes":{}}],"epargneGold":2859.0,"epargneParticipation":60410.0},{"key":"2027-01","label":"Janvier 2027","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":3569.4,"Bourso":692.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":-1500.0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":-370.0,"Bourso":0,"N26":0,"notes":{"BP":"Puits"}}],"epargneGold":2859.0,"epargneParticipation":60410.0},{"key":"2027-02","label":"Février 2027","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":3914.4,"Bourso":-408.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":-200.0,"N26":0,"notes":{"Bourso":"Anniv"}}],"epargneGold":2859.0,"epargneParticipation":60410.0},{"key":"2027-03","label":"Mars 2027","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":4629.4,"Bourso":-208.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":2000.0,"N26":0,"notes":{"Bourso":"CE"}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":0,"Bourso":0,"N26":0,"notes":{}}],"epargneGold":2859.0,"epargneParticipation":60410.0},{"key":"2027-04","label":"Avril 2027","locked":false,"lines":[{"section":"revenus","name":"Comptes","BP":5344.4,"Bourso":2192.0,"N26":-75.0,"notes":{}},{"section":"revenus","name":"Mvt intra-comptes","BP":2500.0,"Bourso":-2870.0,"N26":370.0,"notes":{}},{"section":"revenus","name":"Salaires","BP":0,"Bourso":4000.0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"revenus","name":"Autres Revenus 2","BP":0,"Bourso":8000.0,"N26":0,"notes":{"Bourso":"Variable"}},{"section":"chargesFixes","name":"Assurance Auto","BP":-117.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Assurance Habit.","BP":-33.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Box-Tél","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Engie","BP":-60.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Navigo","BP":-30.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"Ménage","BP":-150.0,"Bourso":0,"N26":0,"notes":{}},{"section":"chargesFixes","name":"WU - Maman","BP":-100.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Prêt Immo","BP":-940.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Charges Co-pro","BP":-270.0,"Bourso":0,"N26":0,"notes":{}},{"section":"immo","name":"Taxe foncière","BP":0,"Bourso":-166.0,"N26":0,"notes":{}},{"section":"prets","name":"Prêt Perso","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"regulieres","name":"Courses/Resto","BP":0,"Bourso":0,"N26":-250.0,"notes":{}},{"section":"regulieres","name":"Gasoil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Vinci Autoroutes","BP":0,"Bourso":-15.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Abonnements","BP":0,"Bourso":-213.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Au dessus Soleil","BP":0,"Bourso":0,"N26":-50.0,"notes":{}},{"section":"regulieres","name":"Cigarette","BP":0,"Bourso":-40.0,"N26":0,"notes":{}},{"section":"regulieres","name":"Dons","BP":-25.0,"Bourso":-296.0,"N26":-20.0,"notes":{}},{"section":"autres","name":"Vacances","BP":0,"Bourso":-1500.0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 1","BP":0,"Bourso":0,"N26":0,"notes":{}},{"section":"autres","name":"Autre 2","BP":-370.0,"Bourso":0,"N26":0,"notes":{"BP":"Puits"}}],"epargneGold":2859.0,"epargneParticipation":91410.0}],"fiches":{"dons":[{"nom":"Human Ap. Orph. 1","montant":-45.0},{"nom":"Human Ap. Orph. 2","montant":-45.0},{"nom":"Human Ap. Orph. 3","montant":-45.0},{"nom":"Human Ap. Orph. 4","montant":-45.0},{"nom":"Human Ap. Orph. 5","montant":-45.0},{"nom":"Human Ap. Alim.","montant":-25.0},{"nom":"Life ONG","montant":-21.0},{"nom":"SIF","montant":-25.0},{"nom":"Croix Rouge","montant":-20.0},{"nom":"Petit frère des p.","montant":-25.0}],"passif":[{"nom":"Échéance Prêt Perso BP 1","montant":-379.2},{"nom":"Échéance Prêt Perso BP 2","montant":-75.08},{"nom":"Échéance Younited","montant":-103.34},{"nom":"Échéance FLOA Bank","montant":-197.93},{"nom":"Sofinco","montant":-114.0}],"abonnements":[{"nom":"Icloud+","montant":-9.99},{"nom":"NETFLIX.COM","montant":-22.0},{"nom":"Blink","montant":-3.0},{"nom":"CANAL PLUS FR","montant":-32.99},{"nom":"VEXUB.FR","montant":-30.0},{"nom":"Youtube","montant":-16.99},{"nom":"X CORP","montant":-8.0},{"nom":"Google One","montant":-1.99},{"nom":"PSN","montant":-10.0},{"nom":"Spotify","montant":-21.24},{"nom":"X CORP","montant":-8.0},{"nom":"CHATGPT","montant":-20.59},{"nom":"AMAZON PRIME","montant":-6.99},{"nom":"Claude AI","montant":-21.0}]},"currentMonthKey":"2026-05","ui":{"hideZeros":false}};
+const STORAGE_KEY = 'budget_app_v1';
+const ACCOUNTS = ['BP', 'Bourso', 'N26'];
+const SECTIONS = [
+  { key: 'revenus',      label: 'Revenus',            icon: 'green',  iconPath: '<path d="M12 5v14M5 12l7 7 7-7"/>' /* arrow down for income? actually use up */ },
+  { key: 'chargesFixes', label: 'Charges fixes',      icon: 'red',    iconPath: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/>' },
+  { key: 'immo',         label: 'Immobilier',         icon: 'blue',   iconPath: '<path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/>' },
+  { key: 'prets',        label: 'Prêts',              icon: 'amber',  iconPath: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20M6 16h2"/>' },
+  { key: 'regulieres',   label: 'Dépenses régulières',icon: 'purple', iconPath: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/>' },
+  { key: 'autres',       label: 'Dépenses autres',    icon: 'pink',   iconPath: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>' }
+];
+
+// Override revenue icon — should be income (arrow up)
+SECTIONS[0].iconPath = '<path d="M12 19V5M5 12l7-7 7 7"/>';
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version) {
+        // Forward-compat: ensure ui block exists
+        if (!parsed.ui) parsed.ui = { hideZeros: false };
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+let currentView = 'dashboard';
+// Try to start on the real-world current month if it exists in the projection
+const _todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; })();
+let viewedMonthIdx = state.months.findIndex(m => m.key === _todayKey);
+if (viewedMonthIdx < 0) viewedMonthIdx = state.months.findIndex(m => m.key === state.currentMonthKey);
+if (viewedMonthIdx < 0) viewedMonthIdx = 0;
+let projectionTab = 'Total'; // BP | Bourso | N26 | Total
+const openSections = new Set(['revenus']);
+
+/* ====================================================================================
+   FORMATTERS
+==================================================================================== */
+const fmtEur = (v, { sign = false, zeroDash = false } = {}) => {
+  if (zeroDash && (v === 0 || v === null || v === undefined)) return '—';
+  if (v === null || v === undefined) return '';
+  const abs = Math.abs(v);
+  const intPart = Math.trunc(abs);
+  const intStr = intPart.toLocaleString('fr-FR').replace(/\s/g, '\u202f');
+  const cents = Math.round((abs - intPart) * 100);
+  const negative = v < 0;
+  const prefix = negative ? '−' : (sign && v > 0 ? '+' : '');
+  if (cents > 0) {
+    return `${prefix}${intStr},${String(cents).padStart(2,'0')}\u202f€`;
+  }
+  return `${prefix}${intStr}\u202f€`;
+};
+const fmtEurInt = (v, { sign = false } = {}) => {
+  if (v === null || v === undefined) return '';
+  const rounded = Math.round(v);
+  const abs = Math.abs(rounded);
+  const intStr = abs.toLocaleString('fr-FR').replace(/\s/g, '\u202f');
+  const prefix = rounded < 0 ? '−' : (sign && rounded > 0 ? '+' : '');
+  return `${prefix}${intStr}\u202f€`;
+};
+const fmtMonthShort = (key) => {
+  const [y, m] = key.split('-');
+  const labels = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+  return `${labels[parseInt(m,10)-1]} ${y.slice(2)}`;
+};
+const splitEurForHero = (v) => {
+  const rounded = Math.round(v * 100) / 100;
+  const negative = rounded < 0;
+  const abs = Math.abs(rounded);
+  const intPart = Math.trunc(abs);
+  const intStr = intPart.toLocaleString('fr-FR').replace(/\s/g, '\u202f');
+  const cents = Math.round((abs - intPart) * 100);
+  return { sign: negative ? '−' : '', intStr, cents: String(cents).padStart(2,'0') };
+};
+
+/* ====================================================================================
+   COMPUTATIONS
+==================================================================================== */
+function sumLine(line) { return (line.BP||0) + (line.Bourso||0) + (line.N26||0); }
+function sumSectionForAccount(month, sectionKey, account) {
+  return month.lines.filter(l => l.section === sectionKey).reduce((s, l) => s + (l[account] || 0), 0);
+}
+function sumSection(month, sectionKey) {
+  return month.lines.filter(l => l.section === sectionKey).reduce((s, l) => s + sumLine(l), 0);
+}
+function netForAccount(month, account) {
+  return month.lines.reduce((s, l) => s + (l[account] || 0), 0);
+}
+function netTotal(month) {
+  return month.lines.reduce((s, l) => s + sumLine(l), 0);
+}
+function epargneTotal(month) {
+  return (month.epargneGold || 0) + (month.epargneParticipation || 0);
+}
+function patrimoine(month) { return netTotal(month) + epargneTotal(month); }
+
+// Cascade: for any month idx > 0, the "Comptes" line should be the Net of prev month per account
+function cascadeBalances() {
+  for (let i = 1; i < state.months.length; i++) {
+    const prev = state.months[i-1];
+    const cur = state.months[i];
+    const compteLine = cur.lines.find(l => l.name === 'Comptes');
+    if (compteLine && !cur.locked) {
+      compteLine.BP = round2(netForAccount(prev, 'BP'));
+      compteLine.Bourso = round2(netForAccount(prev, 'Bourso'));
+      compteLine.N26 = round2(netForAccount(prev, 'N26'));
+    }
+  }
+}
+function round2(v) { return Math.round(v * 100) / 100; }
+
+cascadeBalances();
+
+/* ====================================================================================
+   ROUTING / NAV
+==================================================================================== */
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.page').forEach(p => p.classList.add('page-hidden'));
+  document.getElementById('page-' + view).classList.remove('page-hidden');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === view));
+  render();
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.page));
+});
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  if (viewedMonthIdx > 0) { viewedMonthIdx--; render(); }
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  if (viewedMonthIdx < state.months.length - 1) { viewedMonthIdx++; render(); }
+});
+
+/* ====================================================================================
+   RENDER — HEADER
+==================================================================================== */
+function renderHeader() {
+  const m = state.months[viewedMonthIdx];
+  const isCurrent = m.key === state.currentMonthKey;
+  const [label, year] = m.label.split(' ');
+  let badge = '';
+  if (isCurrent) badge = '<span class="current-badge">EN COURS</span>';
+  else if (m.locked) badge = '<span class="locked-badge">VERROUILLÉ</span>';
+  document.getElementById('monthTitle').innerHTML = `${label}<span class="year"> ${year}</span>${badge}`;
+  document.getElementById('prevMonth').disabled = viewedMonthIdx === 0;
+  document.getElementById('nextMonth').disabled = viewedMonthIdx === state.months.length - 1;
+}
+
+/* ====================================================================================
+   RENDER — DASHBOARD
+==================================================================================== */
+function renderDashboard() {
+  const m = state.months[viewedMonthIdx];
+  const prev = viewedMonthIdx > 0 ? state.months[viewedMonthIdx - 1] : null;
+  const net = netTotal(m);
+  const prevNet = prev ? netTotal(prev) : null;
+  const delta = prev ? net - prevNet : 0;
+
+  const heroParts = splitEurForHero(net);
+  const accs = ACCOUNTS.map(a => ({ name: a, value: netForAccount(m, a) }));
+
+  let html = '';
+
+  // Hero
+  html += `<div class="hero">
+    <div class="hero-label">Net total — ${m.label}</div>
+    <div class="hero-amount">${heroParts.sign}${heroParts.intStr}<span class="cents">,${heroParts.cents}</span> €</div>
+    <div class="hero-meta">
+      ${prev ? `vs ${prev.label.split(' ')[0]} <span class="delta ${delta >= 0 ? 'up' : 'down'}">${delta >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta))}</span>` : 'Solde de référence'}
+    </div>
+  </div>`;
+
+  // Account cards
+  html += `<div class="accounts">`;
+  for (const {name, value} of accs) {
+    const cls = value < 0 ? 'negative' : (value < 100 ? 'warning' : '');
+    const lcname = name.toLowerCase();
+    html += `<div class="account-card ${lcname}">
+      <div class="acc-name"><span class="acc-dot"></span>${name}</div>
+      <div class="acc-amount ${cls}">${fmtEurInt(value)}</div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Savings banner
+  const sGold = m.epargneGold || 0;
+  const sPart = m.epargneParticipation || 0;
+  const sTotal = sGold + sPart;
+  if (sTotal > 0) {
+    html += `<div class="savings-banner">
+      <div class="sb-left">
+        <div class="sb-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div>
+          <div class="sb-label">Épargne</div>
+          <div class="sb-amount">${fmtEurInt(sTotal)}</div>
+        </div>
+      </div>
+      <div class="sb-total">
+        <div class="sb-total-label">Patrimoine</div>
+        <div class="sb-total-amount">${fmtEurInt(net + sTotal)}</div>
+      </div>
+    </div>`;
+  }
+
+  // Sections
+  for (const sec of SECTIONS) {
+    const lines = m.lines.filter(l => l.section === sec.key);
+    if (lines.length === 0) continue;
+    const total = sumSection(m, sec.key);
+    if (sec.key === 'revenus') {
+      // Skip empty rendering decision: always show revenus
+    }
+    const open = openSections.has(sec.key);
+    html += `<section class="section ${open ? 'open' : ''}" data-section="${sec.key}">
+      <button class="section-header" onclick="toggleSection('${sec.key}')">
+        <span class="section-icon ${sec.icon}"><svg viewBox="0 0 24 24">${sec.iconPath}</svg></span>
+        <span class="section-title">${sec.label}</span>
+        <span class="section-amount ${total >= 0 ? 'positive' : 'negative'}">${fmtEurInt(total, {sign: true})}</span>
+        <svg class="section-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="section-body">${renderSectionLines(m, sec.key, lines)}</div>
+    </section>`;
+  }
+
+  document.getElementById('page-dashboard').innerHTML = html;
+}
+
+function renderSectionLines(month, sectionKey, lines) {
+  const isLocked = month.locked && month.key !== state.currentMonthKey;
+  const hideZeros = state.ui && state.ui.hideZeros;
+  let html = '';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const isComptes = line.name === 'Comptes';
+    const lineIdx = month.lines.indexOf(line);
+    const lineTotal = sumLine(line);
+    const lineClass = isComptes ? 'line comptes' : 'line';
+    const hasNote = Object.keys(line.notes || {}).length > 0;
+    // For Comptes on non-first months, this is calculated, mark readonly
+    const isReadonlyComptes = isComptes && viewedMonthIdx > 0;
+    // Skip zero lines if toggle is on (except Comptes which is structural)
+    if (hideZeros && !isComptes && lineTotal === 0) continue;
+
+    const nameClick = isComptes ? '' : `onclick="openLineEditor(${lineIdx})"`;
+    const readonlyBadge = isReadonlyComptes ? '<span class="line-readonly-badge">auto</span>' : '';
+
+    html += `<div class="${lineClass}">
+      <div class="line-name" ${nameClick}>${hasNote ? '<span class="line-note-marker"></span>' : ''}${escapeHtml(line.name)}${readonlyBadge}</div>
+      <div class="line-amounts">`;
+    for (const acc of ACCOUNTS) {
+      const v = line[acc] || 0;
+      const hasAccNote = line.notes && line.notes[acc];
+      let cls = 'amount-cell';
+      if (v !== 0) {
+        cls += ' has-value';
+        if (v > 0 && line.section === 'revenus' && line.name !== 'Comptes') cls += ' positive';
+        if (v < 0) cls += ' negative';
+      }
+      if (hasAccNote) cls += ' has-note';
+      const readonly = isLocked || isReadonlyComptes;
+      if (readonly) cls += ' readonly';
+      const display = v === 0 ? '—' : (isComptes ? fmtEur(v) : fmtEurInt(v));
+      html += `<button class="${cls}" ${readonly ? 'disabled' : `onclick="openEditSheet(${lineIdx}, '${acc}')"`}>${display}</button>`;
+    }
+    html += `</div></div>`;
+  }
+  // Subtotal (skip for revenus since "Total Revenus" is implicit)
+  if (sectionKey !== 'revenus') {
+    const subtotal = sumSection(month, sectionKey);
+    html += `<div class="line subtotal">
+      <div class="line-name">Sous-total</div>
+      <div class="line-amounts">
+        <span class="amount-cell has-value ${subtotal < 0 ? 'negative' : 'positive'}">${fmtEurInt(subtotal)}</span>
+      </div>
+    </div>`;
+  }
+  // Add-line button (only if month is editable)
+  if (!isLocked) {
+    html += `<button class="add-line-btn" onclick="openAddLineSheet('${sectionKey}')">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Ajouter une ligne
+    </button>`;
+  }
+  return html;
+}
+
+window.toggleSection = function(key) {
+  if (openSections.has(key)) openSections.delete(key);
+  else openSections.add(key);
+  renderDashboard();
+};
+
+/* ====================================================================================
+   EDIT SHEET
+==================================================================================== */
+function openEditSheet(lineIdx, account) {
+  const m = state.months[viewedMonthIdx];
+  const line = m.lines[lineIdx];
+  const note = (line.notes && line.notes[account]) || '';
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">${escapeHtml(line.name)}</div>
+    <div class="sheet-sub">${m.label} · ${account}</div>
+    <div class="sheet-field">
+      <label>Montant (€)</label>
+      <input class="sheet-input mono" type="number" step="0.01" id="editAmount" value="${line[account] || 0}" inputmode="decimal">
+    </div>
+    <div class="sheet-field">
+      <label>Note (optionnelle)</label>
+      <input class="sheet-input" type="text" id="editNote" value="${escapeHtml(note)}" placeholder="ex : CE, Shareplan, Anniv...">
+    </div>
+    <div class="sheet-field">
+      <label>Portée de la modification</label>
+      <div class="scope-toggle">
+        <button class="scope-pill active" data-scope="this" onclick="setScope('this')">Ce mois<span class="scope-hint">uniquement</span></button>
+        <button class="scope-pill" data-scope="future" onclick="setScope('future')">Ce mois<span class="scope-hint">+ suivants</span></button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" onclick="closeSheet()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEdit(${lineIdx}, '${account}')">Enregistrer</button>
+    </div>
+  `;
+  openSheet(html);
+  // Override scope-toggle to 2-column for this sheet
+  document.querySelectorAll('.scope-toggle').forEach(el => { el.style.gridTemplateColumns = '1fr 1fr'; });
+  setTimeout(() => document.getElementById('editAmount')?.focus(), 50);
+}
+
+let editScope = 'this';
+window.setScope = function(s) {
+  editScope = s;
+  document.querySelectorAll('.scope-pill').forEach(el => el.classList.toggle('active', el.dataset.scope === s));
+};
+
+window.openEditSheet = openEditSheet;
+
+window.saveEdit = function(lineIdx, account) {
+  const m = state.months[viewedMonthIdx];
+  const line = m.lines[lineIdx];
+  const amount = parseFloat(document.getElementById('editAmount').value) || 0;
+  const note = document.getElementById('editNote').value.trim();
+  const targetName = line.name;
+  const sectionKey = line.section;
+
+  const applyTo = editScope === 'future' ? state.months.slice(viewedMonthIdx) : [m];
+  for (const mm of applyTo) {
+    if (mm.locked && mm.key !== state.currentMonthKey) continue;
+    const matching = mm.lines.find(l => l.name === targetName && l.section === sectionKey);
+    if (matching) {
+      matching[account] = round2(amount);
+      matching.notes = matching.notes || {};
+      if (note) matching.notes[account] = note;
+      else if (matching.notes[account]) delete matching.notes[account];
+    }
+  }
+  editScope = 'this';
+  cascadeBalances();
+  saveState();
+  closeSheet();
+  render();
+};
+
+// ===== LINE EDITOR =====
+function openLineEditor(lineIdx) {
+  const m = state.months[viewedMonthIdx];
+  const line = m.lines[lineIdx];
+  if (line.name === 'Comptes') return;  // protected
+  const isLocked = m.locked && m.key !== state.currentMonthKey;
+  if (isLocked) return;
+
+  const note = (acc) => (line.notes && line.notes[acc]) || '';
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">${escapeHtml(line.name)}</div>
+    <div class="sheet-sub">${m.label} · édition complète</div>
+
+    <div class="sheet-field">
+      <label>Nom de la ligne</label>
+      <input class="sheet-input" type="text" id="editLineName" value="${escapeHtml(line.name)}">
+    </div>
+
+    <div class="sheet-field">
+      <label>Montants et notes par compte</label>
+      ${ACCOUNTS.map(acc => `
+        <div class="note-row">
+          <span class="nr-acc">${acc}</span>
+          <input class="amt-input" type="number" step="0.01" id="amt_${acc}" value="${line[acc] || 0}" inputmode="decimal" placeholder="0">
+          <input class="note-input" type="text" id="note_${acc}" value="${escapeHtml(note(acc))}" placeholder="Note...">
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sheet-field">
+      <label>Portée</label>
+      <div class="scope-toggle">
+        <button class="scope-pill active" data-scope="this" onclick="setScope('this')">Ce mois<span class="scope-hint">uniquement</span></button>
+        <button class="scope-pill" data-scope="future" onclick="setScope('future')">Ce mois<span class="scope-hint">+ suivants</span></button>
+        <button class="scope-pill" data-scope="all" onclick="setScope('all')">Tous<span class="scope-hint">les mois</span></button>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-danger" onclick="deleteLine('${escapeHtml(line.name)}', '${line.section}')">Supprimer</button>
+      <button class="btn btn-primary" onclick="saveLineEdit(${lineIdx})">Enregistrer</button>
+    </div>
+  `;
+  openSheet(html);
+}
+window.openLineEditor = openLineEditor;
+
+window.saveLineEdit = function(lineIdx) {
+  const m = state.months[viewedMonthIdx];
+  const line = m.lines[lineIdx];
+  const oldName = line.name;
+  const sectionKey = line.section;
+  const newName = document.getElementById('editLineName').value.trim() || oldName;
+
+  const amounts = {};
+  const notes = {};
+  for (const acc of ACCOUNTS) {
+    amounts[acc] = round2(parseFloat(document.getElementById('amt_' + acc).value) || 0);
+    const n = document.getElementById('note_' + acc).value.trim();
+    if (n) notes[acc] = n;
+  }
+
+  // 1. Rename across ALL months (renames are global so structure stays consistent)
+  if (newName !== oldName) {
+    for (const mm of state.months) {
+      const match = mm.lines.find(l => l.name === oldName && l.section === sectionKey);
+      if (match) match.name = newName;
+    }
+  }
+
+  // 2. Apply amount + note changes per scope
+  const applyTo = editScope === 'all' ? state.months :
+                  editScope === 'future' ? state.months.slice(viewedMonthIdx) :
+                  [m];
+  for (const mm of applyTo) {
+    if (mm.locked && mm.key !== state.currentMonthKey) continue;
+    const target = mm.lines.find(l => l.name === newName && l.section === sectionKey);
+    if (target) {
+      for (const acc of ACCOUNTS) target[acc] = amounts[acc];
+      target.notes = { ...notes };
+    }
+  }
+
+  editScope = 'this';
+  cascadeBalances();
+  saveState();
+  closeSheet();
+  render();
+};
+
+window.deleteLine = function(name, sectionKey) {
+  // unescape since we double-passed through escapeHtml
+  const decodedName = name.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  if (!confirm(`Supprimer la ligne "${decodedName}" de tous les mois ?`)) return;
+  for (const mm of state.months) {
+    mm.lines = mm.lines.filter(l => !(l.name === decodedName && l.section === sectionKey));
+  }
+  cascadeBalances();
+  saveState();
+  closeSheet();
+  render();
+};
+
+// ===== ADD LINE =====
+window.openAddLineSheet = function(sectionKey) {
+  const section = SECTIONS.find(s => s.key === sectionKey);
+  const m = state.months[viewedMonthIdx];
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Nouvelle ligne</div>
+    <div class="sheet-sub">${section.label} · ${m.label}</div>
+
+    <div class="sheet-field">
+      <label>Nom</label>
+      <input class="sheet-input" type="text" id="newLineName" placeholder="ex : Pharmacie, Cadeau, Bonus...">
+    </div>
+
+    <div class="sheet-field">
+      <label>Montants par compte</label>
+      ${ACCOUNTS.map(acc => `
+        <div class="note-row">
+          <span class="nr-acc">${acc}</span>
+          <input class="amt-input" type="number" step="0.01" id="newAmt_${acc}" value="0" inputmode="decimal">
+          <input class="note-input" type="text" id="newNote_${acc}" placeholder="Note...">
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sheet-field">
+      <label>Appliquer à</label>
+      <div class="scope-toggle">
+        <button class="scope-pill" data-scope="this" onclick="setScope('this')">Ce mois<span class="scope-hint">uniquement</span></button>
+        <button class="scope-pill active" data-scope="future" onclick="setScope('future')">Ce mois<span class="scope-hint">+ suivants</span></button>
+        <button class="scope-pill" data-scope="all" onclick="setScope('all')">Tous<span class="scope-hint">les mois</span></button>
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" onclick="closeSheet()">Annuler</button>
+      <button class="btn btn-primary" onclick="addLine('${sectionKey}')">Ajouter</button>
+    </div>
+  `;
+  editScope = 'future';
+  openSheet(html);
+  setTimeout(() => document.getElementById('newLineName')?.focus(), 50);
+};
+
+window.addLine = function(sectionKey) {
+  const name = document.getElementById('newLineName').value.trim();
+  if (!name) { alert('Donne un nom à la ligne'); return; }
+  // Check uniqueness within section across months
+  for (const mm of state.months) {
+    if (mm.lines.some(l => l.name === name && l.section === sectionKey)) {
+      alert(`Une ligne "${name}" existe déjà dans cette section`);
+      return;
+    }
+  }
+  const amounts = {};
+  const notes = {};
+  for (const acc of ACCOUNTS) {
+    amounts[acc] = round2(parseFloat(document.getElementById('newAmt_' + acc).value) || 0);
+    const n = document.getElementById('newNote_' + acc).value.trim();
+    if (n) notes[acc] = n;
+  }
+  // Determine which months get the values (vs zero placeholder)
+  const valuedMonthsSet = new Set();
+  if (editScope === 'all') state.months.forEach(m => valuedMonthsSet.add(m.key));
+  else if (editScope === 'future') state.months.slice(viewedMonthIdx).forEach(m => valuedMonthsSet.add(m.key));
+  else valuedMonthsSet.add(state.months[viewedMonthIdx].key);
+
+  // Add a zero placeholder line everywhere to keep structure consistent, then apply values
+  for (const mm of state.months) {
+    const line = { section: sectionKey, name: name, BP: 0, Bourso: 0, N26: 0, notes: {} };
+    if (valuedMonthsSet.has(mm.key)) {
+      line.BP = amounts.BP; line.Bourso = amounts.Bourso; line.N26 = amounts.N26;
+      line.notes = { ...notes };
+    }
+    // Find insertion index: end of the section
+    let insertAt = mm.lines.length;
+    for (let i = 0; i < mm.lines.length; i++) {
+      if (mm.lines[i].section === sectionKey) insertAt = i + 1;
+    }
+    mm.lines.splice(insertAt, 0, line);
+  }
+  editScope = 'this';
+  cascadeBalances();
+  saveState();
+  closeSheet();
+  render();
+};
+
+function openSheet(html) {
+  const bd = document.getElementById('sheetBackdrop');
+  document.getElementById('sheetContent').innerHTML = html;
+  bd.classList.add('open');
+}
+window.closeSheet = function() { document.getElementById('sheetBackdrop').classList.remove('open'); };
+document.getElementById('sheetBackdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'sheetBackdrop') closeSheet();
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+/* ====================================================================================
+   RENDER — PROJECTION
+==================================================================================== */
+function renderProjection() {
+  let html = '';
+
+  html += `<div class="proj-toolbar">`;
+  for (const t of ['Total', ...ACCOUNTS]) {
+    html += `<button class="tab-btn ${projectionTab === t ? 'active' : ''}" onclick="setProjTab('${t}')">${t === 'Total' ? 'Net total' : t}</button>`;
+  }
+  html += `</div>`;
+
+  // Chart
+  const points = state.months.map((m, i) => projectionTab === 'Total' ? netTotal(m) : netForAccount(m, projectionTab));
+  html += `<div class="proj-chart">
+    <div class="proj-chart-title">Évolution · ${projectionTab === 'Total' ? 'Net total' : projectionTab}</div>
+    ${renderChart(points)}
+  </div>`;
+
+  // Table
+  html += `<div class="proj-table-wrapper">
+    <div class="proj-table-title">Détail par mois (€)</div>
+    <div class="proj-scroll">${renderProjTable()}</div>
+  </div>`;
+
+  document.getElementById('page-projection').innerHTML = html;
+}
+
+window.setProjTab = (t) => { projectionTab = t; renderProjection(); };
+
+function renderChart(points) {
+  const w = 600, h = 180;
+  const padL = 38, padR = 16, padT = 14, padB = 22;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const n = points.length;
+  const minV = Math.min(0, ...points);
+  const maxV = Math.max(...points, 0);
+  const range = (maxV - minV) || 1;
+  const sx = i => padL + (i * innerW) / (n - 1);
+  const sy = v => padT + innerH - ((v - minV) / range) * innerH;
+  const zeroY = sy(0);
+
+  let path = `M ${sx(0)} ${sy(points[0])}`;
+  for (let i = 1; i < n; i++) path += ` L ${sx(i)} ${sy(points[i])}`;
+  let area = path + ` L ${sx(n-1)} ${sy(minV)} L ${sx(0)} ${sy(minV)} Z`;
+
+  // y labels (3 values)
+  const yLabels = [maxV, (maxV + minV)/2, minV].map(v => Math.round(v));
+  let yLabelsHtml = '';
+  yLabels.forEach(v => {
+    const y = sy(v);
+    yLabelsHtml += `<line class="grid-line" x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}"/>`;
+    yLabelsHtml += `<text class="y-label" x="${padL-6}" y="${y+3}" text-anchor="end">${v >= 1000 ? (v/1000).toFixed(1)+'k' : v}</text>`;
+  });
+  // x labels (every 2 months)
+  let xLabelsHtml = '';
+  state.months.forEach((m, i) => {
+    if (i % 2 === 0 || i === n - 1) {
+      xLabelsHtml += `<text class="x-label" x="${sx(i)}" y="${h - 4}" text-anchor="middle">${fmtMonthShort(m.key)}</text>`;
+    }
+  });
+  // dots
+  let dotsHtml = '';
+  points.forEach((v, i) => {
+    const isCurrent = state.months[i].key === state.currentMonthKey;
+    dotsHtml += `<circle class="dot ${isCurrent ? 'current' : ''}" cx="${sx(i)}" cy="${sy(v)}" r="${isCurrent ? 4.5 : 2.5}"/>`;
+  });
+
+  const showZero = minV < 0;
+
+  return `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="chartGrad" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#00d97e" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#00d97e" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${yLabelsHtml}
+    ${showZero ? `<line class="zero-line" x1="${padL}" y1="${zeroY}" x2="${w-padR}" y2="${zeroY}"/>` : ''}
+    <path class="area" d="${area}"/>
+    <path class="line" d="${path}"/>
+    ${dotsHtml}
+    ${xLabelsHtml}
+  </svg>`;
+}
+
+function renderProjTable() {
+  const cols = state.months;
+  let html = `<table class="proj-table"><thead><tr><th>Catégorie</th>`;
+  cols.forEach(m => html += `<th>${fmtMonthShort(m.key)}</th>`);
+  html += `</tr></thead><tbody>`;
+
+  // Rows: by section, then total + epargne + patrimoine
+  for (const sec of SECTIONS) {
+    html += `<tr><td>${sec.label}</td>`;
+    cols.forEach(m => {
+      const v = projectionTab === 'Total' ? sumSection(m, sec.key) : sumSectionForAccount(m, sec.key, projectionTab);
+      const cls = (m.key === state.currentMonthKey ? 'current ' : '') + (v < 0 ? 'negative' : '');
+      html += `<td class="${cls}">${v === 0 ? '—' : fmtEurInt(v)}</td>`;
+    });
+    html += `</tr>`;
+  }
+
+  // Net
+  html += `<tr class="total"><td>Net ${projectionTab === 'Total' ? 'total' : projectionTab}</td>`;
+  cols.forEach(m => {
+    const v = projectionTab === 'Total' ? netTotal(m) : netForAccount(m, projectionTab);
+    const cls = (m.key === state.currentMonthKey ? 'current ' : '') + (v < 0 ? 'negative' : (v < 100 ? 'warning' : ''));
+    html += `<td class="${cls}">${fmtEurInt(v)}</td>`;
+  });
+  html += `</tr>`;
+
+  // Epargne + Patrimoine (only when viewing Total)
+  if (projectionTab === 'Total') {
+    html += `<tr><td>Épargne</td>`;
+    cols.forEach(m => {
+      const v = epargneTotal(m);
+      const cls = m.key === state.currentMonthKey ? 'current' : '';
+      html += `<td class="${cls}">${fmtEurInt(v)}</td>`;
+    });
+    html += `</tr>`;
+    html += `<tr class="total"><td>Patrimoine</td>`;
+    cols.forEach(m => {
+      const v = patrimoine(m);
+      const cls = m.key === state.currentMonthKey ? 'current' : '';
+      html += `<td class="${cls}">${fmtEurInt(v)}</td>`;
+    });
+    html += `</tr>`;
+  }
+
+  html += `</tbody></table>`;
+  return html;
+}
+
+/* ====================================================================================
+   RENDER — RECAP
+==================================================================================== */
+function renderRecap() {
+  let html = '';
+
+  // Alerts: for each account, find first month where balance crosses below threshold,
+  // grouping consecutive runs into one alert
+  const alerts = [];
+  for (const a of ACCOUNTS) {
+    let inDangerRun = false;
+    let inWarnRun = false;
+    let runStart = null;
+    let runEndIdx = null;
+    let runMinVal = Infinity;
+    let runType = null;
+
+    const flushRun = () => {
+      if (runStart !== null) {
+        const lengthMonths = runEndIdx - runStart + 1;
+        alerts.push({ type: runType, account: a, startMonth: state.months[runStart], length: lengthMonths, minVal: runMinVal });
+        runStart = null; runMinVal = Infinity; runType = null;
+      }
+    };
+
+    state.months.forEach((m, i) => {
+      const v = netForAccount(m, a);
+      let type = null;
+      if (v < 0) type = 'danger';
+      else if (v < 100) type = 'warning';
+
+      if (type) {
+        if (runStart === null) { runStart = i; runType = type; }
+        // upgrade run type if danger appears in a warning run
+        if (type === 'danger' && runType !== 'danger') {
+          flushRun();
+          runStart = i; runType = 'danger';
+        }
+        runEndIdx = i;
+        runMinVal = Math.min(runMinVal, v);
+      } else {
+        flushRun();
+      }
+    });
+    flushRun();
+  }
+  // sort: danger first, then by start month
+  alerts.sort((x, y) => (x.type === 'danger' ? 0 : 1) - (y.type === 'danger' ? 0 : 1) || state.months.indexOf(x.startMonth) - state.months.indexOf(y.startMonth));
+
+  html += `<div class="recap-section">
+    <div class="recap-section-title">Alertes de trésorerie</div>`;
+  if (alerts.length === 0) {
+    html += `<div class="alert-card"><div class="a-text"><div class="a-title">Aucune alerte 👌</div><div class="a-sub">Tous les comptes restent au-dessus de 100 € sur les 12 mois.</div></div></div>`;
+  } else {
+    for (const a of alerts) {
+      const startLbl = a.startMonth.label;
+      const desc = a.length > 1
+        ? `Sur ${a.length} mois à partir de ${startLbl} · min ${fmtEurInt(a.minVal)}`
+        : `${startLbl} · ${fmtEurInt(a.minVal)}`;
+      const title = a.type === 'danger'
+        ? `${a.account} passe en négatif`
+        : `${a.account} en zone tendue`;
+      html += `<div class="alert-card ${a.type}">
+        <div class="a-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r=".5"/></svg></div>
+        <div class="a-text">
+          <div class="a-title">${title}</div>
+          <div class="a-sub">${desc}</div>
+        </div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+
+  // KPIs
+  const currentM = state.months.find(m => m.key === state.currentMonthKey) || state.months[0];
+  const endM = state.months[state.months.length - 1];
+  const minNet = Math.min(...state.months.map(m => netTotal(m)));
+  const minNetMonth = state.months.find(m => netTotal(m) === minNet);
+
+  html += `<div class="recap-section">
+    <div class="recap-section-title">Vue d'ensemble</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Patrimoine actuel</div>
+        <div class="kpi-value">${fmtEurInt(patrimoine(currentM))}</div>
+        <div class="kpi-sub">${currentM.label}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Patrimoine fin</div>
+        <div class="kpi-value positive">${fmtEurInt(patrimoine(endM))}</div>
+        <div class="kpi-sub">${endM.label}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mois le + tendu</div>
+        <div class="kpi-value ${minNet < 0 ? 'negative' : ''}">${fmtEurInt(minNet)}</div>
+        <div class="kpi-sub">${minNetMonth.label}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Variation 12 mois</div>
+        <div class="kpi-value positive">${fmtEurInt(patrimoine(endM) - patrimoine(currentM), {sign: true})}</div>
+        <div class="kpi-sub">cumulée</div>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('page-recap').innerHTML = html;
+}
+
+/* ====================================================================================
+   RENDER — FICHES
+==================================================================================== */
+function renderFiches() {
+  const f = state.fiches;
+  let html = '';
+
+  const fiches = [
+    { key: 'dons', label: 'Dons', icon: 'pink', svg: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' },
+    { key: 'passif', label: 'Passif (prêts)', icon: 'red', svg: '<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20M6 16h2"/>' },
+    { key: 'abonnements', label: 'Abonnements', icon: 'blue', svg: '<path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><polyline points="10 9 15 12 10 15 10 9"/>' }
+  ];
+
+  for (const fc of fiches) {
+    const items = f[fc.key] || [];
+    const total = items.reduce((s, x) => s + (x.montant || 0), 0);
+    html += `<div class="fiche-card">
+      <div class="fiche-head">
+        <div class="fiche-icon section-icon ${fc.icon}"><svg viewBox="0 0 24 24">${fc.svg}</svg></div>
+        <div class="fiche-name">${fc.label}</div>
+        <div class="fiche-total">${fmtEur(total)}</div>
+      </div>`;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      html += `<div class="fiche-row" onclick="openFicheEdit('${fc.key}', ${i})">
+        <div class="fr-name">${escapeHtml(it.nom)}</div>
+        <div class="fr-amount">${fmtEur(it.montant)}</div>
+      </div>`;
+    }
+    html += `<button class="add-line-btn" style="margin-top: 14px;" onclick="openFicheAdd('${fc.key}')">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Ajouter
+    </button>`;
+    html += `</div>`;
+  }
+
+  document.getElementById('page-fiches').innerHTML = html;
+}
+
+window.openFicheEdit = function(ficheKey, idx) {
+  const item = state.fiches[ficheKey][idx];
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">${escapeHtml(item.nom)}</div>
+    <div class="sheet-sub">Édition de la fiche</div>
+    <div class="sheet-field">
+      <label>Nom</label>
+      <input class="sheet-input" type="text" id="ficheName" value="${escapeHtml(item.nom)}">
+    </div>
+    <div class="sheet-field">
+      <label>Montant (€)</label>
+      <input class="sheet-input mono" type="number" step="0.01" id="ficheAmount" value="${item.montant}" inputmode="decimal">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-danger" onclick="deleteFicheItem('${ficheKey}', ${idx})">Supprimer</button>
+      <button class="btn btn-primary" onclick="saveFicheItem('${ficheKey}', ${idx})">Enregistrer</button>
+    </div>
+  `;
+  openSheet(html);
+};
+
+window.saveFicheItem = function(ficheKey, idx) {
+  const nom = document.getElementById('ficheName').value.trim();
+  const montant = round2(parseFloat(document.getElementById('ficheAmount').value) || 0);
+  if (!nom) { alert('Donne un nom'); return; }
+  state.fiches[ficheKey][idx] = { nom, montant };
+  saveState();
+  closeSheet();
+  render();
+};
+
+window.deleteFicheItem = function(ficheKey, idx) {
+  if (!confirm('Supprimer cette entrée ?')) return;
+  state.fiches[ficheKey].splice(idx, 1);
+  saveState();
+  closeSheet();
+  render();
+};
+
+window.openFicheAdd = function(ficheKey) {
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Nouvelle entrée</div>
+    <div class="sheet-sub">Ajout à la fiche</div>
+    <div class="sheet-field">
+      <label>Nom</label>
+      <input class="sheet-input" type="text" id="newFicheName" placeholder="ex : Netflix, Loyer parent...">
+    </div>
+    <div class="sheet-field">
+      <label>Montant (€)</label>
+      <input class="sheet-input mono" type="number" step="0.01" id="newFicheAmount" value="0" inputmode="decimal">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" onclick="closeSheet()">Annuler</button>
+      <button class="btn btn-primary" onclick="addFicheItem('${ficheKey}')">Ajouter</button>
+    </div>
+  `;
+  openSheet(html);
+  setTimeout(() => document.getElementById('newFicheName')?.focus(), 50);
+};
+
+window.addFicheItem = function(ficheKey) {
+  const nom = document.getElementById('newFicheName').value.trim();
+  const montant = round2(parseFloat(document.getElementById('newFicheAmount').value) || 0);
+  if (!nom) { alert('Donne un nom'); return; }
+  state.fiches[ficheKey].push({ nom, montant });
+  saveState();
+  closeSheet();
+  render();
+};
+
+/* ====================================================================================
+   SETTINGS SHEET
+==================================================================================== */
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  const m = state.months[viewedMonthIdx];
+  const isCurrentDisplay = m.key === state.currentMonthKey;
+  const todayKey = todayMonthKey();
+  const todayIdx = state.months.findIndex(mm => mm.key === todayKey);
+  const todayLabel = todayIdx >= 0 ? state.months[todayIdx].label : 'hors période';
+  const hideZeros = state.ui && state.ui.hideZeros;
+
+  const html = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Réglages</div>
+    <div class="sheet-sub">Données stockées localement sur cet appareil</div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Aujourd'hui</div>
+        <div class="sheet-row-sub">${todayLabel} — aller au mois en cours</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="goToToday()">Y aller</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Définir le mois affiché comme « en cours »</div>
+        <div class="sheet-row-sub">${m.label} · verrouille les mois antérieurs</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="setCurrentMonth('${m.key}')" ${isCurrentDisplay ? 'disabled' : ''}>${isCurrentDisplay ? 'Actuel' : 'Définir'}</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">${m.locked ? 'Déverrouiller ce mois' : 'Verrouiller ce mois'}</div>
+        <div class="sheet-row-sub">${m.locked ? 'Permettre les modifications' : 'Empêcher toute modification'}</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="toggleLock(${viewedMonthIdx})">${m.locked ? 'Déverrouiller' : 'Verrouiller'}</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Masquer les lignes à zéro</div>
+        <div class="sheet-row-sub">Aère la vue du mois</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="toggleHideZeros()">${hideZeros ? 'Tout afficher' : 'Masquer'}</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Ajouter un mois</div>
+        <div class="sheet-row-sub">Prolonge la projection (copie du dernier mois)</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="addMonth()">Ajouter</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Exporter les données</div>
+        <div class="sheet-row-sub">Télécharger une sauvegarde JSON</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="exportData()">Exporter</button>
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label">Importer des données</div>
+        <div class="sheet-row-sub">Restaurer depuis un fichier JSON</div>
+      </div>
+      <button class="btn btn-secondary" style="flex:0 0 auto;" onclick="document.getElementById('importFile').click()">Importer</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+
+    <div class="sheet-row">
+      <div>
+        <div class="sheet-row-label" style="color: var(--red);">Réinitialiser</div>
+        <div class="sheet-row-sub">Repartir du fichier Excel d'origine</div>
+      </div>
+      <button class="btn btn-danger" style="flex:0 0 auto;" onclick="resetData()">Reset</button>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" onclick="closeSheet()">Fermer</button>
+    </div>
+  `;
+  openSheet(html);
+});
+
+function todayMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+window.goToToday = function() {
+  const idx = state.months.findIndex(m => m.key === todayMonthKey());
+  if (idx >= 0) {
+    viewedMonthIdx = idx;
+    closeSheet();
+    render();
+  } else {
+    alert("Le mois actuel n'est pas dans la projection. Utilise « Ajouter un mois » pour l'inclure.");
+  }
+};
+
+window.toggleHideZeros = function() {
+  state.ui = state.ui || {};
+  state.ui.hideZeros = !state.ui.hideZeros;
+  saveState();
+  closeSheet();
+  render();
+};
+
+window.addMonth = function() {
+  const last = state.months[state.months.length - 1];
+  const [y, mo] = last.key.split('-').map(Number);
+  let ny = y, nm = mo + 1;
+  if (nm > 12) { nm = 1; ny += 1; }
+  const monthLabels = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const newKey = `${ny}-${String(nm).padStart(2,'0')}`;
+  const newLabel = `${monthLabels[nm-1]} ${ny}`;
+  // Clone last month's lines (but reset Comptes to 0 - will be cascaded)
+  const newMonth = {
+    key: newKey,
+    label: newLabel,
+    locked: false,
+    lines: last.lines.map(l => ({
+      section: l.section,
+      name: l.name,
+      BP: l.name === 'Comptes' ? 0 : l.BP,
+      Bourso: l.name === 'Comptes' ? 0 : l.Bourso,
+      N26: l.name === 'Comptes' ? 0 : l.N26,
+      notes: { ...(l.notes || {}) }
+    })),
+    epargneGold: last.epargneGold,
+    epargneParticipation: last.epargneParticipation
+  };
+  state.months.push(newMonth);
+  cascadeBalances();
+  saveState();
+  closeSheet();
+  render();
+};
+
+window.setCurrentMonth = function(key) {
+  state.currentMonthKey = key;
+  // Lock all months before this one
+  const idx = state.months.findIndex(m => m.key === key);
+  state.months.forEach((m, i) => { m.locked = i < idx; });
+  saveState();
+  closeSheet();
+  render();
+};
+window.toggleLock = function(idx) {
+  state.months[idx].locked = !state.months[idx].locked;
+  saveState();
+  closeSheet();
+  render();
+};
+window.exportData = function() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `budget-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+};
+window.importData = function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function() {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.version || !data.months) throw new Error('Format invalide');
+      state = data;
+      cascadeBalances();
+      saveState();
+      viewedMonthIdx = Math.max(0, state.months.findIndex(m => m.key === state.currentMonthKey));
+      closeSheet();
+      render();
+    } catch (err) {
+      alert('Fichier invalide : ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+};
+window.resetData = function() {
+  if (confirm('Réinitialiser toutes les données ? Cette action est irréversible.')) {
+    state = JSON.parse(JSON.stringify(SEED));
+    cascadeBalances();
+    saveState();
+    viewedMonthIdx = 0;
+    closeSheet();
+    render();
+  }
+};
+
+/* ====================================================================================
+   RENDER LOOP
+==================================================================================== */
+function render() {
+  renderHeader();
+  if (currentView === 'dashboard') renderDashboard();
+  else if (currentView === 'projection') renderProjection();
+  else if (currentView === 'recap') renderRecap();
+  else if (currentView === 'fiches') renderFiches();
+}
+
+render();
+</script>
+</body>
+</html>
